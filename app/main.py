@@ -2,7 +2,7 @@ from fastapi import Depends, FastAPI
 from sqlmodel import Session, select
 
 from .db import get_session, init_db
-from .models import Application
+from .models import Application, ApplicationCreate
 
 init_db()
 app = FastAPI()
@@ -14,7 +14,10 @@ def home():
 
 
 @app.post("/applications")
-def create_application(item: Application, session: Session = Depends(get_session)):
+def create_application(
+    data: ApplicationCreate, session: Session = Depends(get_session)
+):
+    item = Application.model_validate(data)
     session.add(item)
     session.commit()
     session.refresh(item)

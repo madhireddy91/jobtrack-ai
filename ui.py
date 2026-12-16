@@ -71,18 +71,37 @@ if rows:
     options = {f"{r['id']}: {r['company']} - {r['role']}": r for r in rows}
     choice = st.selectbox("Pick an application", list(options.keys()))
     selected = options[choice]
+    app_id = selected["id"]
+
+    col1, col2, col3 = st.columns([2, 1, 1])
+    new_status = col1.selectbox(
+        "Status",
+        STATUSES,
+        index=(
+            STATUSES.index(selected["status"]) if selected["status"] in STATUSES else 0
+        ),
+        key=f"status_{app_id}",
+    )
+    if col2.button("Update status"):
+        requests.put(f"{API}/applications/{app_id}", json={"status": new_status})
+        st.rerun()
+
+    confirm = col3.checkbox("Confirm delete", key=f"confirm_{app_id}")
+    if col3.button("Delete", disabled=not confirm):
+        requests.delete(f"{API}/applications/{app_id}")
+        st.rerun()
 
     st.text_area(
         "Job description",
         selected["job_description"] or "",
         height=300,
-        key=f"jd_{selected['id']}",
+        key=f"jd_{app_id}",
     )
     st.text_area(
         "Notes",
         selected["notes"] or "",
         height=100,
-        key=f"notes_{selected['id']}",
+        key=f"notes_{app_id}",
     )
 else:
     st.info("No applications yet.")

@@ -24,6 +24,7 @@ def create_application(
     return item
 
 
+
 @app.get("/applications")
 def list_applications(session: Session = Depends(get_session)):
     return session.exec(select(Application)).all()

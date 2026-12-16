@@ -66,5 +66,23 @@ if rows:
         use_container_width=True,
         hide_index=True,
     )
+
+    st.subheader("Details")
+    options = {f"{r['id']}: {r['company']} - {r['role']}": r for r in rows}
+    choice = st.selectbox("Pick an application", list(options.keys()))
+    selected = options[choice]
+
+    st.text_area(
+        "Job description",
+        selected["job_description"] or "",
+        height=300,
+        key=f"jd_{selected['id']}",
+    )
+    st.text_area(
+        "Notes",
+        selected["notes"] or "",
+        height=100,
+        key=f"notes_{selected['id']}",
+    )
 else:
     st.info("No applications yet.")
